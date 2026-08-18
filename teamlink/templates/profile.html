@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профиль — TEAMLINK</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#000000; --panel:#0a0a0b; --line:#1c1c1f; --acid:#d7ff3d; --text:#f4f4f5; --muted:#6b6b70; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+  .font-display{font-family:'Archivo Black',sans-serif;}
+  .hairline{border-color:var(--line);}
+  .btn-acid{background:var(--acid);color:#000;transition:all .18s ease;}
+  .btn-acid:hover{background:#000;color:var(--acid);box-shadow:inset 0 0 0 1.5px var(--acid), 0 0 24px rgba(215,255,61,0.35);}
+  .btn-acid:disabled{opacity:.5;pointer-events:none;}
+  .field-input{background:#000;border:1px solid var(--line);transition:border-color .15s ease;}
+  .field-input:focus{outline:none;border-color:var(--acid);}
+  .avatar-wrap{position:relative;cursor:pointer;}
+  .avatar-overlay{position:absolute;inset:0;border-radius:9999px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s ease;}
+  .avatar-wrap:hover .avatar-overlay{opacity:1;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="sticky top-0 z-50 bg-black/90 backdrop-blur border-b hairline">
+  <div class="max-w-5xl mx-auto px-5 md:px-8 h-16 flex items-center">
+    <a href="/" class="font-display text-lg tracking-tight flex items-center gap-2">
+      <span class="w-2.5 h-2.5 bg-[var(--acid)] inline-block"></span>
+      TEAMLINK
+    </a>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-5 md:px-8 py-14">
+  <div id="profile-error" class="hidden text-xs text-red-400 mb-6 border border-red-900 bg-red-950/40 px-4 py-3"></div>
+  <section class="bg-[var(--panel)] border hairline p-6 md:p-10">
+    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-10">
+      <div class="avatar-wrap w-24 h-24 shrink-0 rounded-full border hairline overflow-hidden" id="avatar-wrap">
+        <img id="avatar-img" src="" alt="Аватар" class="w-full h-full object-cover" />
+        <div class="avatar-overlay">
+          <span class="font-display text-[10px] tracking-widest text-white text-center px-1">СМЕНИТЬ<br>ФОТО</span>
+        </div>
+        <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      </div>
+      <div class="text-center sm:text-left">
+        <h1 id="profile-heading" class="font-display uppercase text-2xl md:text-3xl">—</h1>
+        <p id="profile-username" class="text-sm text-[var(--muted)] mt-1">@—</p>
+      </div>
+    </div>
+    <form id="profile-form" class="flex flex-col gap-5">
+      <div>
+        <label class="block text-[11px] font-display tracking-widest text-[var(--muted)] mb-2">ОТОБРАЖАЕМОЕ ИМЯ</label>
+        <input type="text" name="display_name" id="input-display-name" maxlength="64" class="field-input w-full px-4 py-3 text-sm" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-display tracking-widest text-[var(--muted)] mb-2">USERNAME</label>
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted)] text-sm">@</span>
+          <input type="text" name="username" id="input-username" maxlength="32" class="field-input w-full pl-8 pr-4 py-3 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-display tracking-widest text-[var(--muted)] mb-2">О СЕБЕ</label>
+        <textarea name="bio" id="input-bio" rows="4" maxlength="500" class="field-input w-full px-4 py-3 text-sm resize-none"></textarea>
+      </div>
+      <div id="save-error" class="hidden text-xs text-red-400 border border-red-900 bg-red-950/40 px-4 py-3"></div>
+      <div id="save-success" class="hidden text-xs text-[var(--acid)] border border-[#2a3305] bg-[#1a1f03] px-4 py-3"></div>
+      <button type="submit" id="save-btn" class="btn-acid font-display text-xs tracking-widest px-6 py-3.5 self-start">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>
+    </form>
+  </section>
+  <section class="grid grid-cols-2 gap-4 mt-6">
+    <div class="bg-[var(--panel)] border hairline p-6 text-center">
+      <p class="font-display text-3xl text-[var(--acid)]">—</p>
+      <p class="text-[11px] font-display tracking-widest text-[var(--muted)] mt-2">СРЕДНИЙ РЕЙТИНГ</p>
+    </div>
+    <div class="bg-[var(--panel)] border hairline p-6 text-center">
+      <p class="font-display text-3xl">—</p>
+      <p class="text-[11px] font-display tracking-widest text-[var(--muted)] mt-2">ОТЗЫВОВ</p>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/profile.js" defer></script>
+</body>
+</html>

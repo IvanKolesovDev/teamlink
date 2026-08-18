@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог игр — TEAMLINK</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#000000; --panel:#0a0a0b; --line:#1c1c1f; --acid:#d7ff3d; --text:#f4f4f5; --muted:#6b6b70; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+  .font-display{font-family:'Archivo Black',sans-serif;}
+  .hairline{border-color:var(--line);}
+  ::selection{background:var(--acid);color:#000;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="sticky top-0 z-50 bg-black/90 backdrop-blur border-b hairline">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+    <a href="/" class="font-display text-lg tracking-tight flex items-center gap-2">
+      <span class="w-2.5 h-2.5 bg-[var(--acid)] inline-block"></span>
+      TEAMLINK
+    </a>
+    <a href="/" class="text-xs text-[var(--muted)] hover:text-white transition-colors">← На главную</a>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-5 md:px-8 py-14">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+    <h1 class="font-display uppercase text-3xl md:text-4xl">Активные лобби</h1>
+    <!-- Кнопка, открывающая модалку -->
+    <button onclick="document.getElementById('lobbyModal').classList.remove('hidden')" class="px-6 py-3 bg-[var(--acid)] text-black font-bold text-sm rounded-xl uppercase tracking-wide hover:shadow-[0_0_20px_rgba(215,255,61,0.4)] transition-all">
+        + Создать / Найти
+    </button>
+</div>
+
+<!-- Фильтры игр (Скрыли ползунок специальными классами Tailwind) -->
+<div class="flex gap-3 mb-8 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+
+    <a href="/catalog"
+       class="px-5 py-2 rounded-xl border transition-colors whitespace-nowrap
+              {% if not current_filter %}
+                  border-[var(--acid)] text-[var(--acid)]
+              {% else %}
+                  border-[var(--line)] text-[var(--muted)] hover:border-white hover:text-white
+              {% endif %}">
+        Все игры
+    </a>
+
+    {% for game_item in games %}
+    <a href="/catalog?game={{ game_item.slug }}"
+       class="px-5 py-2 rounded-xl border transition-colors whitespace-nowrap
+              {% if current_filter == game_item.slug %}
+                  border-[var(--acid)] text-[var(--acid)]
+              {% else %}
+                  border-[var(--line)] text-[var(--muted)] hover:border-white hover:text-white
+              {% endif %}">
+        {{ game_item.name }}
+    </a>
+    {% endfor %}
+
+</div>
+
+<!-- СПИСОК ЛОББИ -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+
+    {% for lobby, game_obj in lobbies_data %}
+    <div class="bg-black border border-[var(--line)] rounded-2xl p-6 hover:border-[var(--acid)] transition-all duration-300 flex flex-col justify-between">
+        <div>
+            <!-- Верхняя строка -->
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[10px] text-[var(--muted)] uppercase tracking-wider font-bold">Комната #{{ lobby.id }}</span>
+                <span class="text-xs bg-[#1c1c1f] text-white px-2.5 py-1 rounded-md uppercase">{{ game_obj.name }}</span>
+            </div>
+
+            <!-- Добавили "or 'Текст'", чтобы карточка не была пустой, если в базе нет данных -->
+            <h3 class="text-lg font-bold text-white mb-1 truncate">{{ lobby.title or 'Ищу напарников' }}</h3>
+            <p class="text-sm text-[var(--muted)] mb-6 line-clamp-2">{{ lobby.description or 'Описание не указано...' }}</p>
+        </div>
+
+        <!-- Нижняя строка -->
+        <div>
+            <div class="flex items-center justify-between text-sm text-[var(--muted)] mb-4">
+                <span>Макс. слотов:</span>
+                <span class="text-white font-bold text-base">{{ lobby.max_players or '5' }}</span>
+            </div>
+
+            <!-- Исправили цвет на var(--acid), теперь кнопка всегда яркая -->
+            <a href="/lobby/{{ lobby.id }}" class="w-full block text-center py-3 rounded-xl border border-[var(--acid)] bg-[var(--acid)] text-black font-bold uppercase tracking-wider hover:bg-white hover:border-white transition-colors">
+                Войти в комнату
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-20 border border-dashed border-[var(--line)] rounded-xl text-[var(--muted)]">
+        Активных лобби пока нет. Создай свое первым!
+    </div>
+    {% endfor %}
+
+</div>
+<!-- Модальное окно -->
+<div id="lobbyModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--panel)] border border-[var(--line)] rounded-2xl p-6 w-full max-w-md relative">
+        <!-- Кнопка закрытия -->
+        <button onclick="document.getElementById('lobbyModal').classList.add('hidden')" class="absolute top-4 right-4 text-[var(--muted)] hover:text-white">
+            ✕
+        </button>
+
+        <h2 class="font-display text-2xl uppercase mb-6">Параметры лобби</h2>
+
+        <form id="createLobbyForm" class="flex flex-col gap-4">
+            <div>
+                <label class="block text-xs font-bold text-[var(--muted)] uppercase mb-2">Игра</label>
+                <select id="lobbyGame" class="w-full bg-black border border-[var(--line)] rounded-xl px-4 py-3 text-white outline-none focus:border-[var(--acid)] transition-colors appearance-none">
+                    <!-- Динамически выводим список игр из базы -->
+                    {% for g in games %}
+                        <option value="{{ g.slug }}">{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[var(--muted)] uppercase mb-2">Кого ищем?</label>
+                <select id="lobbyMode" class="w-full bg-black border border-[var(--line)] rounded-xl px-4 py-3 text-white outline-none focus:border-[var(--acid)] transition-colors appearance-none">
+                    <option value="teammate">Дуо (1 напарник)</option>
+                    <option value="team">Фулл стак (Команда)</option>
+                    <option value="players">Просто поиграть (Без разницы)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[var(--muted)] uppercase mb-2">Описание (опционально)</label>
+                <input type="text" id="lobbyDesc" placeholder="Например: от Сильвера, нужен микрофон" class="w-full bg-black border border-[var(--line)] rounded-xl px-4 py-3 text-white outline-none focus:border-[var(--acid)] transition-colors">
+            </div>
+
+            <button type="submit" class="mt-4 w-full bg-[var(--acid)] text-black font-bold py-3.5 rounded-xl uppercase tracking-wide hover:shadow-[0_0_20px_rgba(215,255,61,0.4)] transition-all">
+                Поиск / Создание
+            </button>
+        </form>
+    </div>
+</div>
+</main>
+<script>
+  document.getElementById('createLobbyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const gameSlug = document.getElementById('lobbyGame').value;
+      const mode = document.getElementById('lobbyMode').value;
+      const description = document.getElementById('lobbyDesc').value;
+
+      // 1. Берем токен по ПРАВИЛЬНОМУ ключу из твоего auth.js
+      const token = localStorage.getItem('teamlink_token');
+
+      if (!token) {
+          alert("Сначала нужно войти в аккаунт!");
+          return;
+      }
+
+      try {
+          const response = await fetch('/api/lobbies/create', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+                  // 2. Кладем токен в заголовок запроса
+                  'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                  game_slug: gameSlug,
+                  mode: mode,
+                  description: description
+              })
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.status === 'success') {
+              // Бэкенд нас пустил, комната создана! Переходим в нее.
+              window.location.href = `/lobby/${result.lobby_id}`;
+          } else {
+              alert("Ошибка: " + (result.detail || result.message || "Не удалось создать лобби"));
+          }
+      } catch (error) {
+          console.error("Ошибка при отправке запроса:", error);
+      }
+  });
+</script>
+<script src="/static/js/auth.js" defer></script>
+</body>
+</html>

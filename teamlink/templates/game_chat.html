@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игровой чат — TEAMLINK</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#000000; --panel:#0a0a0b; --line:#1c1c1f; --acid:#d7ff3d; --text:#f4f4f5; --muted:#6b6b70; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+  .font-display{font-family:'Archivo Black',sans-serif;}
+  .hairline{border-color:var(--line);}
+  .btn-acid{background:var(--acid);color:#000;transition:all .18s ease;}
+  .btn-acid:hover{background:#000;color:var(--acid);box-shadow:inset 0 0 0 1.5px var(--acid), 0 0 24px rgba(215,255,61,0.35);}
+  .btn-acid:disabled{opacity:.4;pointer-events:none;}
+  .field-input{background:#000;border:1px solid var(--line);transition:border-color .15s ease;}
+  .field-input:focus{outline:none;border-color:var(--acid);}
+  .field-input:disabled{opacity:.4;}
+  #messages{scrollbar-width:none;-ms-overflow-style:none;}
+  #messages::-webkit-scrollbar{display:none;}
+  .status-dot{width:7px;height:7px;border-radius:9999px;}
+  .status-dot.connecting{background:#6b6b70;animation:pulse 1s ease infinite;}
+  .status-dot.online{background:var(--acid);}
+  .status-dot.offline{background:#7f1d1d;}
+  @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+  .msg-row{animation:msgIn .15s ease;}
+  @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.intent-btn:active{transform:scale(0.98);}
+#intent-overlay.overlay-hidden{
+  opacity:0;
+  pointer-events:none;
+}
+</style>
+</head>
+<body class="flex flex-col h-screen">
+
+<div id="intent-overlay" class="fixed inset-0 z-[999] bg-black/80 backdrop-blur-md flex items-center justify-center px-5 transition-opacity duration-300">
+  <div class="w-full max-w-md">
+    <p class="font-display text-[11px] tracking-[0.3em] text-[var(--acid)] mb-3 text-center">TEAMLINK</p>
+    <h2 class="font-display uppercase text-3xl md:text-4xl text-center mb-10 leading-tight">Кого ищем?</h2>
+
+    <div class="flex flex-col gap-3">
+  <a href="#" data-mode="players" class="mode-select-btn group w-full text-left px-6 py-5 border border-[#1c1c1f] bg-[#0a0a0b] rounded-3xl transition-all duration-200 hover:border-[var(--acid)] hover:bg-black block">
+    <span class="font-display text-base md:text-lg uppercase text-white group-hover:text-[var(--acid)] transition-colors">Поиск игроков</span>
+    <span class="block text-xs text-[var(--muted)] mt-1">Найти людей для рандомной игры</span>
+  </a>
+
+  <a href="#" data-mode="team" class="mode-select-btn group w-full text-left px-6 py-5 border border-[#1c1c1f] bg-[#0a0a0b] rounded-3xl transition-all duration-200 hover:border-[var(--acid)] hover:bg-black block">
+    <span class="font-display text-base md:text-lg uppercase text-white group-hover:text-[var(--acid)] transition-colors">Найти команду</span>
+    <span class="block text-xs text-[var(--muted)] mt-1">Собрать постоянный состав</span>
+  </a>
+
+  <a href="#" data-mode="teammate" class="mode-select-btn group w-full text-left px-6 py-5 border border-[#1c1c1f] bg-[#0a0a0b] rounded-3xl transition-all duration-200 hover:border-[var(--acid)] hover:bg-black block">
+    <span class="font-display text-base md:text-lg uppercase text-white group-hover:text-[var(--acid)] transition-colors">Найти тиммейта</span>
+    <span class="block text-xs text-[var(--muted)] mt-1">Дуо-партнёр под твой стиль игры</span>
+  </a>
+</div>
+  </div>
+</div>
+<header class="shrink-0 bg-black/95 border-b hairline">
+  <div class="max-w-4xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="/" class="text-[var(--muted)] hover:text-white transition-colors" aria-label="Назад">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </a>
+      <h1 id="game-title" class="font-display uppercase text-base tracking-wide">— LOBBY</h1>
+    </div>
+    <div class="flex items-center gap-2 text-[11px] text-[var(--muted)]">
+      <span id="status-dot" class="status-dot connecting"></span>
+      <span id="status-label">Подключение...</span>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 overflow-hidden max-w-4xl w-full mx-auto flex flex-col">
+  <div id="messages" class="flex-1 overflow-y-auto px-5 md:px-8 py-6 flex flex-col gap-3"></div>
+</main>
+
+
+<footer class="shrink-0 bg-black/95 pb-6 pt-3 px-5 md:px-8">
+  <div class="max-w-4xl mx-auto">
+    <div id="auth-notice" class="hidden text-xs text-red-400 mb-3 border border-red-900 bg-red-950/40 px-4 py-2.5 rounded-full text-center">
+      Войдите для общения
+    </div>
+    <form id="chat-form" class="flex items-center gap-2 bg-[#0a0a0b] border hairline rounded-full pl-6 pr-2 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+      <input type="text" id="chat-input" autocomplete="off" maxlength="2000" placeholder="Написать в чат..."
+        class="flex-1 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-sm text-[var(--text)] placeholder:text-[var(--muted)] py-2" />
+      <button type="submit" id="send-btn" aria-label="Отправить"
+        class="shrink-0 w-10 h-10 rounded-full bg-[var(--acid)] text-black flex items-center justify-center transition-all duration-150 hover:scale-105 hover:shadow-[0_0_18px_rgba(215,255,61,0.5)] disabled:opacity-40 disabled:pointer-events-none">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </form>
+  </div>
+</footer>
+
+<!-- Подключаем основной скрипт логики чата (с защитой от кэша v=2) -->
+  <script src="/static/js/game_chat.js?v=2" defer></script>
+
+  <!-- Скрипт для скрытия окна выбора режима -->
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const overlay = document.getElementById("intent-overlay");
+    if (!overlay) return;
+
+    // Находим все наши новые кнопки
+    const modeButtons = document.querySelectorAll(".mode-select-btn");
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", async (e) => {
+        e.preventDefault(); // 🛑 Блокируем стандартный переход по ссылке
+
+        const mode = btn.getAttribute("data-mode");
+
+        // Вытаскиваем название игры из адресной строки (например, 'cs2' из '/game/cs2')
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const gameSlug = pathParts[pathParts.length - 1];
+
+        const token = localStorage.getItem("teamlink_token");
+
+        if (!token) {
+          alert("Для создания лобби нужно войти в аккаунт!");
+          return;
+        }
+
+        // Визуальный отклик: меняем текст кнопки, чтобы показать пр оцесс
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = `<span class="font-display text-base md:text-lg uppercase text-[var(--acid)]">Создаем лобби...</span>`;
+        btn.style.pointerEvents = "none"; // Защита от двойного клика
+
+        try { 
+          const response = await fetch("/api/lobbies/create", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}` // Передаем токен для get_current_user
+            },
+            body: JSON.stringify({
+              game_slug: gameSlug,
+              mode: mode,
+              description: ""
+            })
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            // УСПЕХ! Сервер создал лобби. Перекидываем юзера в его новую приватную комнату.
+            window.location.href = `/lobby/${data.lobby_id}`;
+          } else {
+            alert("Ошибка: " + (data.detail || "Не удалось создать лобби"));
+            btn.innerHTML = originalHTML;
+            btn.style.pointerEvents = "auto";
+          }
+        } catch (error) {
+          console.error("Ошибка сети:", error);
+          btn.innerHTML = originalHTML;
+          btn.style.pointerEvents = "auto";
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

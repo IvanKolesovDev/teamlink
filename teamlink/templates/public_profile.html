@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профиль игрока — TEAMLINK</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#000000; --panel:#0a0a0b; --line:#1c1c1f; --acid:#d7ff3d; --text:#f4f4f5; --muted:#6b6b70; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);}
+  .font-display{font-family:'Archivo Black',sans-serif;}
+  .hairline{border-color:var(--line);}
+  .btn-acid{background:var(--acid);color:#000;transition:all .18s ease;}
+  .btn-acid:hover{background:#000;color:var(--acid);box-shadow:inset 0 0 0 1.5px var(--acid), 0 0 24px rgba(215,255,61,0.35);}
+  .btn-acid:disabled{opacity:.5;pointer-events:none;}
+  .field-input{background:#000;border:1px solid var(--line);transition:border-color .15s ease;}
+  .field-input:focus{outline:none;border-color:var(--acid);}
+  .star-btn{color:var(--line);transition:color .12s ease,transform .12s ease;cursor:pointer;}
+  .star-btn.active,.star-btn:hover{color:var(--acid);}
+  .star-btn:hover{transform:scale(1.1);}
+  .review-star{color:var(--acid);}
+  .review-star.empty{color:var(--line);}
+  .skeleton{background:linear-gradient(90deg,var(--line) 25%,#242428 37%,var(--line) 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;}
+  @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="sticky top-0 z-50 bg-black/90 backdrop-blur border-b hairline">
+  <div class="max-w-4xl mx-auto px-5 md:px-8 h-16 flex items-center">
+    <a href="/" class="font-display text-lg tracking-tight flex items-center gap-2">
+      <span class="w-2.5 h-2.5 bg-[var(--acid)] inline-block"></span>
+      TEAMLINK
+    </a>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-5 md:px-8 py-14">
+  <div id="load-error" class="hidden text-xs text-red-400 mb-6 border border-red-900 bg-red-950/40 px-4 py-3"></div>
+
+  <section id="profile-header" class="bg-[var(--panel)] border hairline p-6 md:p-10 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
+    <img id="avatar-img" src="" alt="" class="w-24 h-24 rounded-full border hairline object-cover shrink-0 skeleton" />
+    <div class="flex-1">
+      <h1 id="display-name" class="font-display uppercase text-2xl md:text-3xl skeleton h-8 w-48 rounded"></h1>
+      <p id="username-label" class="text-sm text-[var(--muted)] mt-2">@—</p>
+      <p id="bio-text" class="text-sm text-[var(--text)] mt-4 max-w-xl leading-relaxed"></p>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-2 gap-4 mt-6">
+    <div class="bg-[var(--panel)] border hairline p-6 text-center">
+      <p id="stat-average" class="font-display text-4xl text-[var(--acid)]">—</p>
+      <p class="text-[11px] font-display tracking-widest text-[var(--muted)] mt-2">СРЕДНИЙ РЕЙТИНГ</p>
+    </div>
+    <div class="bg-[var(--panel)] border hairline p-6 text-center">
+      <p id="stat-count" class="font-display text-4xl">—</p>
+      <p class="text-[11px] font-display tracking-widest text-[var(--muted)] mt-2">ОТЗЫВОВ</p>
+    </div>
+  </section>
+
+  <section id="review-form-section" class="bg-[var(--panel)] border hairline p-6 md:p-8 mt-6 hidden">
+    <h2 class="font-display text-sm tracking-widest text-[var(--muted)] mb-5">ОСТАВИТЬ ОТЗЫВ</h2>
+    <form id="review-form" class="flex flex-col gap-4">
+      <div>
+        <label class="block text-[11px] font-display tracking-widest text-[var(--muted)] mb-2">ОЦЕНКА</label>
+        <div id="star-picker" class="flex gap-2 text-3xl leading-none">
+          <span class="star-btn" data-score="1">★</span>
+          <span class="star-btn" data-score="2">★</span>
+          <span class="star-btn" data-score="3">★</span>
+          <span class="star-btn" data-score="4">★</span>
+          <span class="star-btn" data-score="5">★</span>
+        </div>
+        <input type="hidden" id="score-input" value="0" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-display tracking-widest text-[var(--muted)] mb-2">КОММЕНТАРИЙ</label>
+        <textarea id="review-text" rows="3" maxlength="1000" class="field-input w-full px-4 py-3 text-sm resize-none" placeholder="Как прошла игра?"></textarea>
+      </div>
+      <div id="review-error" class="hidden text-xs text-red-400 border border-red-900 bg-red-950/40 px-4 py-3"></div>
+      <button type="submit" id="review-submit-btn" class="btn-acid font-display text-xs tracking-widest px-6 py-3.5 self-start">ОПУБЛИКОВАТЬ</button>
+    </form>
+  </section>
+
+  <div id="login-prompt" class="bg-[var(--panel)] border hairline p-6 mt-6 text-sm text-[var(--muted)] text-center hidden">
+    Войдите, чтобы оставить отзыв.
+  </div>
+
+  <section class="mt-10">
+    <h2 class="font-display text-sm tracking-widest text-[var(--muted)] mb-5">ОТЗЫВЫ</h2>
+    <div id="reviews-list" class="flex flex-col gap-3"></div>
+    <p id="reviews-empty" class="hidden text-sm text-[var(--muted)]">Пока нет отзывов.</p>
+  </section>
+</main>
+
+<script src="/static/js/public_profile.js" defer></script>
+</body>
+</html>

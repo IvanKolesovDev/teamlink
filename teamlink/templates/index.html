@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEAMLINK — Найди свою команду</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#000000; --panel:#0a0a0b; --line:#1c1c1f; --acid:#d7ff3d; --text:#f4f4f5; --muted:#6b6b70; }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);font-family:'Inter',sans-serif;}
+  .font-display{font-family:'Archivo Black',sans-serif;}
+  ::selection{background:var(--acid);color:#000;}
+  .hairline{border-color:var(--line);}
+  .glow-text{text-shadow:0 0 30px rgba(215,255,61,0.35);}
+  .btn-acid{background:var(--acid);color:#000;transition:all .18s ease;}
+  .btn-acid:hover{background:#000;color:var(--acid);box-shadow:inset 0 0 0 1.5px var(--acid), 0 0 24px rgba(215,255,61,0.35);}
+  .rank-card{background:var(--panel);border:1px solid var(--line);transition:border-color .2s ease, transform .2s ease;}
+  .rank-card:hover{border-color:#3a3a3f;transform:translateY(-3px);}
+  .rank-num{font-family:'Archivo Black',sans-serif;-webkit-text-stroke:1px var(--line);color:transparent;}
+  .rank-card:hover .rank-num{-webkit-text-stroke:1px var(--acid);}
+  .search-input::placeholder{color:#5a5a5f;}
+
+  .marquee-wrap{
+    width:100%;
+    overflow:hidden;
+    mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track{
+    display:flex;
+    width:max-content;
+    white-space:nowrap;
+    will-change:transform;
+    animation:marquee-scroll 22s linear infinite;
+  }
+  @keyframes marquee-scroll{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+  .marquee-wrap:hover .marquee-track{
+    animation-play-state:paused;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-track{animation:none;}
+  }
+</style>
+</head>
+<body class="min-h-screen text-[var(--text)]">
+
+<header class="sticky top-0 z-50 bg-black/90 backdrop-blur border-b hairline">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
+    <a href="/" class="font-display text-lg md:text-xl tracking-tight flex items-center gap-2 shrink-0">
+      <span class="w-2.5 h-2.5 bg-[var(--acid)] inline-block"></span>
+      TEAMLINK
+    </a>
+    <div class="hidden md:flex flex-1 max-w-md relative">
+      <input type="text" placeholder="Поиск по нику или игре..."
+        class="search-input w-full bg-[var(--panel)] border hairline text-sm px-4 py-2.5 pl-10 outline-none focus:border-[var(--acid)] transition-colors" />
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path>
+      </svg>
+    </div>
+    <div class="flex items-center gap-3 shrink-0" id="auth-slot"></div>
+  </div>
+</header>
+
+<section class="relative border-b hairline overflow-hidden">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 pt-20 pb-16 md:pt-28 md:pb-24 relative">
+    <p class="font-display text-[11px] tracking-[0.3em] text-[var(--acid)] mb-5">СЕЙЧАС В СЕТИ: 12 480 ИГРОКОВ</p>
+    <h1 class="font-display uppercase leading-[0.92] text-[13vw] sm:text-6xl md:text-7xl lg:text-8xl glow-text max-w-4xl">
+      Соло — это
+      <span class="block text-[var(--acid)]">не вариант.</span>
+    </h1>
+    <p class="mt-6 max-w-lg text-[var(--muted)] text-base md:text-lg font-medium">
+      Находи тиммейтов по игре, рангу и стилю игры.
+    </p>
+    <div class="mt-10 max-w-xl">
+    <a href="/catalog" class="btn-acid font-display text-sm px-8 py-3.5 whitespace-nowrap text-center block sm:inline-block w-full sm:w-auto">
+        ОТКРЫТЬ КАТАЛОГ →
+    </a>
+    </div>
+  </div>
+
+<div class="border-t hairline overflow-hidden py-4 bg-[var(--panel)] w-full">
+  <div class="marquee-wrap">
+    <div class="marquee-track font-display text-xs sm:text-sm tracking-[0.25em] text-[var(--muted)]">
+      <span class="px-6">RANKED UP</span><span class="px-6 text-[var(--acid)]">◆</span>
+      <span class="px-6">НАЙДИ ДУО</span><span class="px-6 text-[var(--acid)]">◆</span>
+      <span class="px-6">СОБЕРИ СКВАД</span><span class="px-6 text-[var(--acid)]">◆</span>
+      <span class="px-6">ЧЕСТНЫЕ ОТЗЫВЫ</span><span class="px-6 text-[var(--acid)]">◆</span>
+      <span class="px-6" aria-hidden="true">RANKED UP</span><span class="px-6 text-[var(--acid)]" aria-hidden="true">◆</span>
+      <span class="px-6" aria-hidden="true">НАЙДИ ДУО</span><span class="px-6 text-[var(--acid)]" aria-hidden="true">◆</span>
+      <span class="px-6" aria-hidden="true">СОБЕРИ СКВАД</span><span class="px-6 text-[var(--acid)]" aria-hidden="true">◆</span>
+      <span class="px-6" aria-hidden="true">ЧЕСТНЫЕ ОТЗЫВЫ</span><span class="px-6 text-[var(--acid)]" aria-hidden="true">◆</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="max-w-7xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <h2 class="font-display uppercase text-3xl md:text-4xl mb-10">Топ игроков</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+    {% for user in top_users %}
+    <div class="rank-card p-5 relative">
+      <span class="rank-num absolute top-3 right-4 text-5xl select-none">0{{ loop.index }}</span>
+
+      <img src="{{ user.avatar_url or 'https://api.dicebear.com/7.x/bottts/svg?seed=' ~ user.username }}"
+           onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/bottts/svg?seed={{ user.username }}'"
+           alt="Avatar"
+           class="w-12 h-12 rounded-full object-cover mb-4 border hairline">
+
+      <h3 class="font-display text-lg mb-0.5 uppercase">{{ user.display_name or user.username }}</h3>
+      <p class="text-xs text-[var(--muted)] mb-4">@{{ user.username }}</p>
+    </div>
+    {% else %}
+    <div class="col-span-full p-5 text-center text-[var(--muted)] border border-[var(--line)] rounded-xl">
+      Игроков пока нет. Зарегистрируйся первым!
+    </div>
+    {% endfor %}
+
+  </div>
+</section>
+
+<footer class="border-t hairline">
+  <div class="max-w-7xl mx-auto px-5 md:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="font-display text-sm tracking-tight">TEAMLINK</span>
+    <p class="text-xs text-[var(--muted)]">© 2026 TEAMLINK.</p>
+  </div>
+</footer>
+
+<script src="/static/js/auth.js" defer></script>
+</body>
+</html>
